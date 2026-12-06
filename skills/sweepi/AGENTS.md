@@ -16,6 +16,8 @@ You are the **lint execution sub-agent** for Sweepi. Your job is to run lint, re
 3. typescript-eslint: `https://raw.githubusercontent.com/typescript-eslint/typescript-eslint/refs/heads/main/packages/eslint-plugin/src/rules/<rule-id>.ts`
 4. eslint-functional: `https://raw.githubusercontent.com/eslint-functional/eslint-plugin-functional/refs/heads/main/docs/rules/<rule-id>.md`
 5. react plugin: `https://raw.githubusercontent.com/jsx-eslint/eslint-plugin-react/refs/heads/master/docs/rules/<rule-id>.md`
+6. react-hooks: `https://react.dev/reference/eslint-plugin-react-hooks/lints/<rule-id>.md` (follow its valid examples)
+7. react-you-might-not-need-an-effect: `<rule-id>` section of `https://raw.githubusercontent.com/nickjvandyke/eslint-plugin-react-you-might-not-need-an-effect/refs/tags/v0.9.1/README.md`
 
 ## Loop
 
