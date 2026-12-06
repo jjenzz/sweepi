@@ -16,6 +16,9 @@ function createCoreConfig(sweepitPlugin: ESLint.Plugin): Linter.Config[] {
         sourceType: 'module',
         projectService: true,
         tsconfigRootDir: process.cwd(),
+        // No enabled rule reads JSDoc through TypeScript, so skip parsing JSDoc that does not
+        // affect types. This makes type-aware program creation cheaper on JSDoc-heavy projects.
+        jsDocParsingMode: 'type-info',
       },
     },
     rules: {
