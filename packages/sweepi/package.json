@@ -3,6 +3,11 @@
   "version": "0.0.22",
   "description": "Run Sweepit lint rules without modifying project dependencies.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jjenzz/sweepi.git",
+    "directory": "packages/sweepi"
+  },
   "type": "module",
   "bin": {
     "sweepi": "./dist/cli.js"

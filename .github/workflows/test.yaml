@@ -38,10 +38,9 @@ jobs:
       checks: write
       issues: write
       packages: write
+      id-token: write
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN_CANARY }}
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN_CANARY }}
     steps:
       - uses: actions/checkout@v3
         with:

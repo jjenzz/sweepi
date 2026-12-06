@@ -3,6 +3,11 @@
   "version": "0.0.22",
   "description": "Opinionated architectural lint rules for Sweepit.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jjenzz/sweepi.git",
+    "directory": "packages/eslint-plugin-sweepit"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
