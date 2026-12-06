@@ -26,8 +26,28 @@ describe('plugin:sweepit/react', () => {
 
     expect(reactConfigList.length).toBeGreaterThanOrEqual(3);
     expect(reactHooksConfig.rules).toBeDefined();
-    expect(reactHooksConfig.rules?.['react-hooks/rules-of-hooks']).toBe('error');
-    expect(reactHooksConfig.rules?.['react-hooks/exhaustive-deps']).toBe('warn');
+    expect(reactHooksConfig.plugins?.['react-hooks']).toBeDefined();
+    for (const ruleName of [
+      'exhaustive-deps',
+      'rules-of-hooks',
+      'component-hook-factories',
+      'config',
+      'error-boundaries',
+      'gating',
+      'globals',
+      'immutability',
+      'incompatible-library',
+      'preserve-manual-memoization',
+      'purity',
+      'refs',
+      'set-state-in-effect',
+      'set-state-in-render',
+      'static-components',
+      'unsupported-syntax',
+      'use-memo',
+    ]) {
+      expect(reactHooksConfig.rules?.[`react-hooks/${ruleName}`]).toBe('error');
+    }
     expect(noEffectConfig.rules).toBeDefined();
     expect(
       Object.keys(noEffectConfig.rules ?? {}).some((ruleName) =>
