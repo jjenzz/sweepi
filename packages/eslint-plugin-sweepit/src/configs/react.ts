@@ -113,7 +113,7 @@ function createReactConfig(sweepitPlugin: ESLint.Plugin): Linter.Config[] {
     },
   };
 
-  return [reactHooksConfig, reactNoEffectPlugin.configs.recommended, reactConfig];
+  return [reactHooksConfig, reactNoEffectPlugin.configs.strict, reactConfig];
 }
 
 export { createReactConfig };

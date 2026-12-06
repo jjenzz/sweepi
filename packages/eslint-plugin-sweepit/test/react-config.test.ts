@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import reactNoEffectPlugin from 'eslint-plugin-react-you-might-not-need-an-effect';
 import plugin from '../src/index';
 
 describe('plugin:sweepit/react', () => {
@@ -48,12 +49,13 @@ describe('plugin:sweepit/react', () => {
     ]) {
       expect(reactHooksConfig.rules?.[`react-hooks/${ruleName}`]).toBe('error');
     }
-    expect(noEffectConfig.rules).toBeDefined();
-    expect(
-      Object.keys(noEffectConfig.rules ?? {}).some((ruleName) =>
-        ruleName.startsWith('react-you-might-not-need-an-effect/'),
-      ),
-    ).toBe(true);
+    const noEffectRuleNames = Object.keys(reactNoEffectPlugin.rules ?? {});
+    expect(noEffectRuleNames.length).toBeGreaterThan(0);
+    for (const ruleName of noEffectRuleNames) {
+      expect(noEffectConfig.rules?.[`react-you-might-not-need-an-effect/${ruleName}`]).toBe(
+        'error',
+      );
+    }
     expect(reactConfig.rules).toBeDefined();
     expect(reactConfig.plugins?.react).toBeDefined();
     expect(reactConfig.plugins?.['@typescript-eslint']).toBeDefined();
