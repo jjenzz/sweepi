@@ -1,3 +1,15 @@
+# v0.0.25 (Sun Dec 06 2026)
+
+#### 🏎 Performance
+
+- Speed up Sweepi linting on large React codebases [#75](https://github.com/jjenzz/sweepi/pull/75) ([@jjenzz](https://github.com/jjenzz))
+
+#### Authors: 1
+
+- Jenna Smith ([@jjenzz](https://github.com/jjenzz))
+
+---
+
 # v0.0.24 (Sun Dec 06 2026)
 
 #### 🏠 Housekeeping
