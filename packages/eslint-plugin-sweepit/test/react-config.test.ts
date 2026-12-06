@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import reactNoEffectPlugin from 'eslint-plugin-react-you-might-not-need-an-effect';
 import plugin from '../src/index';
 
 describe('plugin:sweepit/react', () => {
@@ -18,6 +19,7 @@ describe('plugin:sweepit/react', () => {
           tsconfigRootDir?: string;
         };
       };
+      settings?: Record<string, unknown>;
       rules?: Record<string, unknown>;
     }>;
     const reactHooksConfig = reactConfigList[0];
@@ -26,14 +28,38 @@ describe('plugin:sweepit/react', () => {
 
     expect(reactConfigList.length).toBeGreaterThanOrEqual(3);
     expect(reactHooksConfig.rules).toBeDefined();
-    expect(reactHooksConfig.rules?.['react-hooks/rules-of-hooks']).toBe('error');
-    expect(reactHooksConfig.rules?.['react-hooks/exhaustive-deps']).toBe('warn');
-    expect(noEffectConfig.rules).toBeDefined();
-    expect(
-      Object.keys(noEffectConfig.rules ?? {}).some((ruleName) =>
-        ruleName.startsWith('react-you-might-not-need-an-effect/'),
-      ),
-    ).toBe(true);
+    expect(reactHooksConfig.plugins?.['react-hooks']).toBeDefined();
+    for (const ruleName of [
+      'exhaustive-deps',
+      'rules-of-hooks',
+      'component-hook-factories',
+      'config',
+      'error-boundaries',
+      'gating',
+      'globals',
+      'immutability',
+      'preserve-manual-memoization',
+      'purity',
+      'refs',
+      'set-state-in-effect',
+      'set-state-in-render',
+      'static-components',
+      'use-memo',
+    ]) {
+      expect(reactHooksConfig.rules?.[`react-hooks/${ruleName}`]).toBe('error');
+    }
+    expect(reactHooksConfig.rules?.['react-hooks/incompatible-library']).toBe('warn');
+    expect(reactHooksConfig.rules?.['react-hooks/unsupported-syntax']).toBe('warn');
+    expect(reactHooksConfig.settings?.['react-hooks']).toEqual({
+      additionalEffectHooks: '^useIsoLayoutEffect$',
+    });
+    const noEffectRuleNames = Object.keys(reactNoEffectPlugin.rules ?? {});
+    expect(noEffectRuleNames.length).toBeGreaterThan(0);
+    for (const ruleName of noEffectRuleNames) {
+      expect(noEffectConfig.rules?.[`react-you-might-not-need-an-effect/${ruleName}`]).toBe(
+        'error',
+      );
+    }
     expect(reactConfig.rules).toBeDefined();
     expect(reactConfig.plugins?.react).toBeDefined();
     expect(reactConfig.plugins?.['@typescript-eslint']).toBeDefined();
