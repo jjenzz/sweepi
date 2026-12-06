@@ -37,18 +37,18 @@ describe('plugin:sweepit/react', () => {
       'gating',
       'globals',
       'immutability',
-      'incompatible-library',
       'preserve-manual-memoization',
       'purity',
       'refs',
       'set-state-in-effect',
       'set-state-in-render',
       'static-components',
-      'unsupported-syntax',
       'use-memo',
     ]) {
       expect(reactHooksConfig.rules?.[`react-hooks/${ruleName}`]).toBe('error');
     }
+    expect(reactHooksConfig.rules?.['react-hooks/incompatible-library']).toBe('warn');
+    expect(reactHooksConfig.rules?.['react-hooks/unsupported-syntax']).toBe('warn');
     const noEffectRuleNames = Object.keys(reactNoEffectPlugin.rules ?? {});
     expect(noEffectRuleNames.length).toBeGreaterThan(0);
     for (const ruleName of noEffectRuleNames) {

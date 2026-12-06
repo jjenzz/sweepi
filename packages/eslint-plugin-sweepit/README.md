@@ -65,7 +65,7 @@ The exported React config is opinionated. It enables:
   - `react/jsx-pascal-case`
   - `react/no-unstable-nested-components`
   - `@typescript-eslint/no-floating-promises`
-  - every [`eslint-plugin-react-hooks` lint](https://react.dev/reference/eslint-plugin-react-hooks) as `error` (its `recommended` config, with `exhaustive-deps`, `incompatible-library` and `unsupported-syntax` raised from `warn`)
+  - every [`eslint-plugin-react-hooks` lint](https://react.dev/reference/eslint-plugin-react-hooks): its `recommended` config with `exhaustive-deps` raised to `error`; `incompatible-library` and `unsupported-syntax` stay `warn` because they report code React Compiler skips, not bugs
   - all rules from `eslint-plugin-react-you-might-not-need-an-effect` as `error` (its `strict` config)
 - Sweepit rules listed below (all as `error` in the default config)
 
