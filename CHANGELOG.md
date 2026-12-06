@@ -1,3 +1,15 @@
+# v0.0.24 (Sun Dec 06 2026)
+
+#### 🏠 Housekeeping
+
+- Release eslint-plugin-sweepit with the React lint changes [#74](https://github.com/jjenzz/sweepi/pull/74) ([@jjenzz](https://github.com/jjenzz))
+
+#### Authors: 1
+
+- Jenna Smith ([@jjenzz](https://github.com/jjenzz))
+
+---
+
 # v0.0.23 (Sun Dec 06 2026)
 
 #### 🚀 Enhancement
