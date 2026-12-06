@@ -19,6 +19,7 @@ describe('plugin:sweepit/react', () => {
           tsconfigRootDir?: string;
         };
       };
+      settings?: Record<string, unknown>;
       rules?: Record<string, unknown>;
     }>;
     const reactHooksConfig = reactConfigList[0];
@@ -49,6 +50,9 @@ describe('plugin:sweepit/react', () => {
     }
     expect(reactHooksConfig.rules?.['react-hooks/incompatible-library']).toBe('warn');
     expect(reactHooksConfig.rules?.['react-hooks/unsupported-syntax']).toBe('warn');
+    expect(reactHooksConfig.settings?.['react-hooks']).toEqual({
+      additionalEffectHooks: '^useIsoLayoutEffect$',
+    });
     const noEffectRuleNames = Object.keys(reactNoEffectPlugin.rules ?? {});
     expect(noEffectRuleNames.length).toBeGreaterThan(0);
     for (const ruleName of noEffectRuleNames) {

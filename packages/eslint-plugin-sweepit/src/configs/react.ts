@@ -8,6 +8,11 @@ function createReactConfig(sweepitPlugin: ESLint.Plugin): Linter.Config[] {
   const reactHooksRecommendedConfig = reactHooksPlugin.configs.flat.recommended;
   const reactHooksConfig: Linter.Config = {
     ...reactHooksRecommendedConfig,
+    settings: {
+      'react-hooks': {
+        additionalEffectHooks: '^useIsoLayoutEffect$',
+      },
+    },
     rules: {
       ...reactHooksRecommendedConfig.rules,
       'react-hooks/exhaustive-deps': 'error',
