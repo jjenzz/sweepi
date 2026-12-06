@@ -1,3 +1,28 @@
+# v0.0.23 (Sun Dec 06 2026)
+
+#### 🚀 Enhancement
+
+- Enforce React hooks and effect lints as error [#72](https://github.com/jjenzz/sweepi/pull/72) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🏠 Housekeeping
+
+- Publish to npm with trusted publishing (OIDC) [#73](https://github.com/jjenzz/sweepi/pull/73) ([@jjenzz](https://github.com/jjenzz))
+- tighten state machine [#70](https://github.com/jjenzz/sweepi/pull/70) ([@jjenzz](https://github.com/jjenzz))
+
+#### 📝 Documentation
+
+- make intent explicit in `no-inline-call-expressions` [#71](https://github.com/jjenzz/sweepi/pull/71) ([@jjenzz](https://github.com/jjenzz))
+
+#### ⚠️ Pushed to `main`
+
+- make intent explicit in `no-inline-call-expressions` ([@jjenzz](https://github.com/jjenzz))
+
+#### Authors: 1
+
+- Jenna Smith ([@jjenzz](https://github.com/jjenzz))
+
+---
+
 # v0.0.22 (Wed Mar 04 2026)
 
 #### 🚀 Enhancement
