@@ -1,103 +1,35 @@
-import type { Rule } from 'eslint';
-
-const HOOK_NAMES = new Set([
-  'useState',
-  'useEffect',
-  'useReducer',
-  'useRef',
-  'useContext',
-  'useLayoutEffect',
-  'useImperativeHandle',
-  'useDebugValue',
-  'useId',
-  'useSyncExternalStore',
-  'useTransition',
-  'useDeferredValue',
-  'useOptimistic',
-  'useActionState',
-  'useFormStatus',
-]);
+import type { Rule, SourceCode } from 'eslint';
 
 function isUseName(name: string): boolean {
   return name.startsWith('use') && name.length > 3;
 }
 
-function isBuiltInOrCustomHookName(name: string): boolean {
-  return HOOK_NAMES.has(name) || isUseName(name);
+function isHookName(name: string): boolean {
+  return name === 'use' || isUseName(name);
 }
 
-function isHookCall(node: Rule.Node | null | undefined): boolean {
-  if (!node || (node as { type?: string }).type !== 'CallExpression') return false;
-  const call = node as unknown as { callee: Rule.Node };
-  const callee = call.callee;
-  if (callee.type === 'Identifier') {
-    return isBuiltInOrCustomHookName((callee as unknown as { name: string }).name);
-  }
-  if (callee.type === 'MemberExpression') {
-    const mem = callee as unknown as {
-      property: { type: string; name?: string };
-    };
-    return (
-      mem.property.type === 'Identifier' &&
-      mem.property.name != null &&
-      isBuiltInOrCustomHookName(mem.property.name)
-    );
-  }
-  return false;
-}
-
-const CHILD_KEYS: Record<string, string[]> = {
-  Program: ['body'],
-  BlockStatement: ['body'],
-  FunctionDeclaration: ['params', 'body'],
-  FunctionExpression: ['params', 'body'],
-  ArrowFunctionExpression: ['params', 'body'],
-  CallExpression: ['callee', 'arguments'],
-  ReturnStatement: ['argument'],
-  VariableDeclaration: ['declarations'],
-  VariableDeclarator: ['id', 'init'],
-  ExpressionStatement: ['expression'],
-  MemberExpression: ['object', 'property'],
-  ArrayPattern: ['elements'],
-  ObjectExpression: ['properties'],
-};
-
-function isTraversableNode(value: unknown): value is Rule.Node {
+function isHookCall(node: Rule.Node): boolean {
+  if (node.type !== 'CallExpression') return false;
+  const callee = node.callee;
+  if (callee.type === 'Identifier') return isHookName(callee.name);
   return (
-    Boolean(value) && typeof value === 'object' && 'type' in (value as Record<string, unknown>)
+    callee.type === 'MemberExpression' &&
+    callee.property.type === 'Identifier' &&
+    isHookName(callee.property.name)
   );
 }
 
-function getChildNodes(value: unknown): Rule.Node[] {
-  if (Array.isArray(value)) {
-    return value.filter((entry): entry is Rule.Node => isTraversableNode(entry));
-  }
-  return isTraversableNode(value) ? [value] : [];
-}
-
-function* traverseNode(node: Rule.Node, seen: WeakSet<object>): Generator<Rule.Node> {
-  if (seen.has(node as object)) return;
-  seen.add(node as object);
-  yield node;
-
-  const keys = CHILD_KEYS[(node as { type?: string }).type ?? ''] ?? [];
+function callsAnyHook(node: Rule.Node, visitorKeys: SourceCode.VisitorKeys): boolean {
+  if (isHookCall(node)) return true;
   const typedNode = node as unknown as Record<string, unknown>;
-
-  for (const key of keys) {
-    for (const child of getChildNodes(typedNode[key])) {
-      yield* traverseNode(child, seen);
+  for (const key of visitorKeys[node.type] ?? []) {
+    const value = typedNode[key];
+    const children = Array.isArray(value) ? value : [value];
+    for (const child of children) {
+      if (child && typeof child === 'object' && 'type' in child) {
+        if (callsAnyHook(child as Rule.Node, visitorKeys)) return true;
+      }
     }
-  }
-}
-
-function* traverse(node: Rule.Node | null | undefined): Generator<Rule.Node> {
-  if (!node || typeof node !== 'object') return;
-  yield* traverseNode(node, new WeakSet<object>());
-}
-
-function callsAnyHook(body: Rule.Node | null | undefined): boolean {
-  for (const child of traverse(body)) {
-    if (isHookCall(child)) return true;
   }
   return false;
 }
@@ -115,8 +47,7 @@ const rule: Rule.RuleModule = {
   meta: {
     type: 'suggestion',
     docs: {
-      description:
-        'Disallow use* functions that do not call any React hook (useState, useEffect, useReducer, useRef, useContext)',
+      description: 'Disallow use* functions that do not call a React hook or another use* function',
       url: 'https://github.com/jjenzz/sweepit/tree/main/skills/sweepi/rules/no-useless-hook.md',
     },
     messages: {
@@ -131,7 +62,7 @@ const rule: Rule.RuleModule = {
       reportNode: Rule.Node,
     ) {
       if (!isUseName(name)) return;
-      if (callsAnyHook(body)) return;
+      if (body && callsAnyHook(body, context.sourceCode.visitorKeys)) return;
       context.report({
         node: reportNode,
         messageId: 'noUselessHook',
