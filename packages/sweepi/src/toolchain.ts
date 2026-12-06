@@ -385,7 +385,8 @@ async function runLintCommandWithExecutable(
     const child = childProcess.spawn(command, args, {
       cwd,
       stdio: 'inherit',
-      env: process.env,
+      // Reuse compiled ESLint, TypeScript and plugin code across runs to cut startup time.
+      env: { NODE_COMPILE_CACHE: path.join(os.tmpdir(), 'node-compile-cache'), ...process.env },
     });
 
     child.on('error', (error) => {

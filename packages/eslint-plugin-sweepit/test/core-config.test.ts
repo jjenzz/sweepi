@@ -16,6 +16,7 @@ describe('plugin:sweepit/core', () => {
         parserOptions?: {
           projectService?: boolean;
           tsconfigRootDir?: string;
+          jsDocParsingMode?: string;
         };
       };
       rules?: Record<string, unknown>;
@@ -37,6 +38,7 @@ describe('plugin:sweepit/core', () => {
     expect(coreConfig.languageOptions?.parser).toBeDefined();
     expect(coreConfig.languageOptions?.parserOptions?.projectService).toBe(true);
     expect(coreConfig.languageOptions?.parserOptions?.tsconfigRootDir).toBe(process.cwd());
+    expect(coreConfig.languageOptions?.parserOptions?.jsDocParsingMode).toBe('type-info');
     expect(coreConfig.rules?.['functional/immutable-data']).toEqual([
       'error',
       {
