@@ -1,3 +1,15 @@
+# v0.0.26 (Sun Dec 06 2026)
+
+#### 🐛 Bug Fix
+
+- Fix no-useless-hook false positives for nested hook calls [#76](https://github.com/jjenzz/sweepi/pull/76) ([@jjenzz](https://github.com/jjenzz))
+
+#### Authors: 1
+
+- Jenna Smith ([@jjenzz](https://github.com/jjenzz))
+
+---
+
 # v0.0.25 (Sun Dec 06 2026)
 
 #### 🏎 Performance
