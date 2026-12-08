@@ -117,5 +117,8 @@ describe('plugin:sweepit/react', () => {
     ]);
     expect(reactConfig.rules?.['sweepit/jsx-flat-owner-tree']).toBe('error');
     expect(reactConfig.rules?.['sweepit/effect-reads-its-deps']).toBe('error');
+    expect(reactConfig.rules?.['sweepit/no-flush-sync']).toBe('error');
+    expect(reactConfig.rules?.['sweepit/no-conditional-ref']).toBe('error');
+    expect(reactConfig.rules?.['sweepit/no-data-attribute-reads']).toBe('error');
   });
 });

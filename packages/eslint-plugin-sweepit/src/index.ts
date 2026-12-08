@@ -29,6 +29,9 @@ import complexity from './rules/complexity';
 import noInlineCallExpressions from './rules/no-inline-call-expressions';
 import noReturnObjectRepetition from './rules/no-return-object-repetition';
 import effectReadsItsDeps from './rules/effect-reads-its-deps';
+import noFlushSync from './rules/no-flush-sync';
+import noConditionalRef from './rules/no-conditional-ref';
+import noDataAttributeReads from './rules/no-data-attribute-reads';
 
 const pluginBase: ESLint.Plugin = {
   meta: {
@@ -64,6 +67,9 @@ const pluginBase: ESLint.Plugin = {
     'no-inline-call-expressions': noInlineCallExpressions,
     'no-return-object-repetition': noReturnObjectRepetition,
     'effect-reads-its-deps': effectReadsItsDeps,
+    'no-flush-sync': noFlushSync,
+    'no-conditional-ref': noConditionalRef,
+    'no-data-attribute-reads': noDataAttributeReads,
   },
 };
 

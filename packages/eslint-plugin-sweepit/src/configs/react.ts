@@ -116,6 +116,9 @@ function createReactConfig(sweepitPlugin: ESLint.Plugin): Linter.Config[] {
       ],
       'sweepit/jsx-flat-owner-tree': 'error',
       'sweepit/effect-reads-its-deps': 'error',
+      'sweepit/no-flush-sync': 'error',
+      'sweepit/no-conditional-ref': 'error',
+      'sweepit/no-data-attribute-reads': 'error',
     },
   };
 
