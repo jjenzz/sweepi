@@ -1,3 +1,15 @@
+# v0.0.28 (Tue Dec 08 2026)
+
+#### ⚠️ Pushed to `main`
+
+- Reframe no-data-attribute-reads around DOM coordination ([@jjenzz](https://github.com/jjenzz))
+
+#### Authors: 1
+
+- Jenna Smith ([@jjenzz](https://github.com/jjenzz))
+
+---
+
 # v0.0.27 (Tue Dec 08 2026)
 
 #### ⚠️ Pushed to `main`
