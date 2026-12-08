@@ -28,6 +28,7 @@ import jsxFlatOwnerTree from './rules/jsx-flat-owner-tree';
 import complexity from './rules/complexity';
 import noInlineCallExpressions from './rules/no-inline-call-expressions';
 import noReturnObjectRepetition from './rules/no-return-object-repetition';
+import effectReadsItsDeps from './rules/effect-reads-its-deps';
 
 const pluginBase: ESLint.Plugin = {
   meta: {
@@ -62,6 +63,7 @@ const pluginBase: ESLint.Plugin = {
     complexity,
     'no-inline-call-expressions': noInlineCallExpressions,
     'no-return-object-repetition': noReturnObjectRepetition,
+    'effect-reads-its-deps': effectReadsItsDeps,
   },
 };
 

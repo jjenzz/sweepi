@@ -116,5 +116,6 @@ describe('plugin:sweepit/react', () => {
       },
     ]);
     expect(reactConfig.rules?.['sweepit/jsx-flat-owner-tree']).toBe('error');
+    expect(reactConfig.rules?.['sweepit/effect-reads-its-deps']).toBe('error');
   });
 });
