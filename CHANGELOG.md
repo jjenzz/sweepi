@@ -1,3 +1,16 @@
+# v0.0.27 (Tue Dec 08 2026)
+
+#### ⚠️ Pushed to `main`
+
+- Add no-flush-sync, no-conditional-ref and no-data-attribute-reads rules ([@jjenzz](https://github.com/jjenzz))
+- Add effect-reads-its-deps rule ([@jjenzz](https://github.com/jjenzz))
+
+#### Authors: 1
+
+- Jenna Smith ([@jjenzz](https://github.com/jjenzz))
+
+---
+
 # v0.0.26 (Sun Dec 06 2026)
 
 #### 🐛 Bug Fix
