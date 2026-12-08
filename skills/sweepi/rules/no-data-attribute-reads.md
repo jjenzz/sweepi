@@ -1,10 +1,10 @@
-# Disallow reading data attributes from the DOM (`no-data-attribute-reads`)
+# Disallow reading data attributes to coordinate parts (`no-data-attribute-reads`)
 
-Data attributes are for styling and the public contract. Do not read them in code to learn another part's state or what happened.
+Parts of a UI coordinate through React's primitives (props, state, context, events and ref callbacks), not through the DOM. Annotating the DOM is fine, and so is reading an element for what it is, such as its `role` or whether it can take focus. Using the DOM as a communication layer between parts is not. This rule catches the most common form of that: reading `data-*` attributes that a part rendered to learn its state or what happened.
 
 ## Why
 
-React coordinates behaviour through props, state, context, events and ref callbacks. Reading `data-open` or `data-starting-style` off an element to find out whether it is open adds a second communication layer that has to be kept in sync with React's, and it loses React's batching, time slicing and transitions. The state the attribute reflects already exists in React; take it as an input, or have its owner report the event.
+A data attribute shows what React last committed, not the current state. Code that reads `data-open` right after `setOpen(true)`, or while a transition is pending, sees the old value, and making it current takes `flushSync`, which opts the update out of batching and transitions. It also ties behaviour to styling output: renaming or dropping an attribute for styling silently breaks the code that reads it. The state the attribute reflects already exists in React, so take it as an input, or have its owner report the event.
 
 ## Rule Details
 
