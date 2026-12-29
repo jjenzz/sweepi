@@ -48,6 +48,7 @@ The exported core config enables:
 - `@typescript-eslint/switch-exhaustiveness-check`
 - `sweepit/no-external-binding-mutation`
 - `sweepit/complexity` with `{ max: 5, variant: 'modified' }`
+- `sweepit/no-flag-arguments`
 
 ## What `configs.react` includes
 
@@ -127,3 +128,4 @@ export default [
 | [`sweepit/no-flush-sync`](https://github.com/jjenzz/sweepit/tree/main/skills/sweepi/rules/no-flush-sync.md)                                           | Disallows `flushSync` from `react-dom`.                                                                                                                                    |
 | [`sweepit/no-conditional-ref`](https://github.com/jjenzz/sweepit/tree/main/skills/sweepi/rules/no-conditional-ref.md)                                 | Requires refs to stay attached for as long as their element exists, instead of switching on a condition.                                                                   |
 | [`sweepit/no-data-attribute-reads`](https://github.com/jjenzz/sweepit/tree/main/skills/sweepi/rules/no-data-attribute-reads.md)                       | Disallows reading `data-*` attributes from the DOM to learn what another part is doing.                                                                                    |
+| [`sweepit/no-flag-arguments`](https://github.com/jjenzz/sweepit/tree/main/skills/sweepi/rules/no-flag-arguments.md)                                   | Disallows boolean parameters that choose what a function does.                                                                                                             |
