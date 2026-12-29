@@ -8,7 +8,7 @@ A flag argument makes one function do two jobs, and the call hides which one it 
 
 Separate functions say what the caller wants: `cancelOrder(order)` and `cancelAndRefundOrder(order)`.
 
-A boolean isn't a flag when it is a fact the function needs. In `formatPrice(amount, includesTax)`, the caller isn't choosing a job. It is passing on something it already knows. See Martin Fowler's [FlagArgument](https://martinfowler.com/bliki/FlagArgument.html).
+A boolean isn't a flag when it is a fact the function needs. When `formatPrice` needs to know whether a price includes tax, the caller isn't choosing a job. It is passing on something it already knows. See Martin Fowler's [FlagArgument](https://martinfowler.com/bliki/FlagArgument.html).
 
 ## Rule Details
 
@@ -124,14 +124,21 @@ export { publishPost, saveDraft };
 
 ### A boolean that is state
 
+The rule allows a separate boolean here, but prefer an object that keeps it with the data it describes. Every call then names the value.
+
 Correct:
 
 ```ts
-function formatPrice(amount: number, includesTax: boolean) {
+interface Price {
+  amount: number;
+  includesTax: boolean;
+}
+
+function formatPrice({ amount, includesTax }: Price) {
   return includesTax ? `${amount} inc. tax` : `${amount} + tax`;
 }
 
-formatPrice(order.total, order.includesTax);
+formatPrice(order.price);
 ```
 
 ## How To Fix
@@ -140,4 +147,5 @@ formatPrice(order.total, order.includesTax);
 2. If the flag only picks a value, pass that value.
 3. If the function can work the answer out from its other arguments, do that inside the function.
 4. If the two jobs share most of their steps, put named functions in front of a shared implementation, and export only the named functions.
-5. Do not make the parameter required, move it into an options object or replace it with a two-value string to hide it from this rule.
+5. If the boolean is state, prefer passing it in a named object with the data it describes.
+6. Do not hide a flag from this rule by making it required, moving it into an options object or replacing it with a two-value string. `cancelOrder(order, { shouldRefund: true })` still does two jobs.
