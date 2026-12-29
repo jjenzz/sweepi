@@ -1,4 +1,5 @@
 import type { Rule, Scope } from 'eslint';
+import type ts from 'typescript';
 
 const rule: Rule.RuleModule = {
   meta: {
@@ -15,13 +16,35 @@ const rule: Rule.RuleModule = {
   },
   create(context) {
     const { sourceCode } = context;
+    const { program, esTreeNodeToTSNodeMap } = sourceCode.parserServices as ParserServices;
+    const functions: any[] = [];
+    const literalPositions = new Map<ts.Node, Set<number>>();
+
+    function collectFunction(node: any) {
+      functions.push(node);
+    }
+
+    function collectLiteralArguments(call: any) {
+      const positions = getLiteralPositions(call);
+      if (!program || !esTreeNodeToTSNodeMap || positions.length === 0) return;
+      if (isNamedWrapperCall(call)) return;
+
+      const callNode = esTreeNodeToTSNodeMap.get(call) as ts.CallExpression;
+      const declaration = program.getTypeChecker().getResolvedSignature(callNode)?.declaration;
+      if (!declaration) return;
+      const knownPositions = literalPositions.get(declaration) ?? [];
+      literalPositions.set(declaration, new Set([...knownPositions, ...positions]));
+    }
 
     function checkParameters(node: any) {
+      const declaration = esTreeNodeToTSNodeMap?.get(node);
+      const positions = declaration && literalPositions.get(declaration);
       const variables = sourceCode.getDeclaredVariables(node);
+
       for (const [index, parameter] of node.params.entries()) {
         if (!isBooleanParameter(parameter)) continue;
         // Callers usually pass state to a required boolean, such as `rtl`, and a literal to a flag.
-        const isFlag = !isRequired(parameter) || receivesLiteral(node, index, sourceCode);
+        const isFlag = !isRequired(parameter) || positions?.has(index);
         if (!isFlag) continue;
 
         const { name } = getIdentifier(parameter);
@@ -32,12 +55,22 @@ const rule: Rule.RuleModule = {
     }
 
     return {
-      FunctionDeclaration: checkParameters,
-      FunctionExpression: checkParameters,
-      ArrowFunctionExpression: checkParameters,
+      FunctionDeclaration: collectFunction,
+      FunctionExpression: collectFunction,
+      ArrowFunctionExpression: collectFunction,
+      CallExpression: collectLiteralArguments,
+      // A function can be declared before the calls that show how it is used.
+      'Program:exit'() {
+        functions.forEach(checkParameters);
+      },
     };
   },
 };
+
+interface ParserServices {
+  program?: ts.Program;
+  esTreeNodeToTSNodeMap?: { get(node: unknown): ts.Node | undefined };
+}
 
 /* -------------------------------------------------------------------------------------------------
  * isBooleanParameter
@@ -72,26 +105,36 @@ function getIdentifier(parameter: any): any {
 }
 
 /* -------------------------------------------------------------------------------------------------
- * receivesLiteral
+ * getLiteralPositions
  * -----------------------------------------------------------------------------------------------*/
 
-// Only calls in the same file are visible to the rule.
-function receivesLiteral(
-  node: any,
-  index: number,
-  sourceCode: Rule.RuleContext['sourceCode'],
-): boolean {
-  const declaration = node.type === 'FunctionDeclaration' ? node : node.parent;
-  const functionVariable = sourceCode
-    .getDeclaredVariables(declaration)
-    .find((variable) => variable.name === declaration.id?.name);
-  if (!functionVariable) return false;
+function getLiteralPositions(call: any): number[] {
+  return call.arguments.flatMap((argument: any, index: number) =>
+    typeof argument.value === 'boolean' ? [index] : [],
+  );
+}
 
-  return functionVariable.references.some(({ identifier }) => {
-    const { parent } = identifier as any;
-    const isCall = parent.type === 'CallExpression' && parent.callee === identifier;
-    return isCall && typeof parent.arguments[index]?.value === 'boolean';
-  });
+/* -------------------------------------------------------------------------------------------------
+ * isNamedWrapperCall
+ * -----------------------------------------------------------------------------------------------*/
+
+// `const archive = (id) => update(id, true)` gives callers a clear name and hides the flag, so
+// the shared implementation can keep it.
+function isNamedWrapperCall(call: any): boolean {
+  const { parent } = call;
+  const isStatement = parent.type === 'ReturnStatement' || parent.type === 'ExpressionStatement';
+  const isOnlyStatement =
+    isStatement && parent.parent.type === 'BlockStatement' && parent.parent.body.length === 1;
+  const wrapper = isOnlyStatement ? parent.parent.parent : parent;
+  switch (wrapper?.type) {
+    case 'FunctionDeclaration':
+      return true;
+    case 'FunctionExpression':
+    case 'ArrowFunctionExpression':
+      return Boolean(wrapper.parent.id ?? wrapper.parent.key);
+    default:
+      return false;
+  }
 }
 
 /* -------------------------------------------------------------------------------------------------

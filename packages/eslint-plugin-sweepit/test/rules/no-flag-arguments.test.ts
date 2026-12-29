@@ -2,6 +2,9 @@ import { describe, it } from 'vitest';
 import { RuleTester } from 'eslint';
 import rule from '../../src/rules/no-flag-arguments';
 import tsParser from '@typescript-eslint/parser';
+import { fileURLToPath } from 'node:url';
+
+const tsconfigRootDir = fileURLToPath(new URL('../../', import.meta.url));
 
 RuleTester.describe = describe;
 RuleTester.it = it;
@@ -13,6 +16,10 @@ const ruleTester = new RuleTester({
       ecmaVersion: 'latest',
       sourceType: 'module',
       ecmaFeatures: { jsx: true },
+      projectService: {
+        allowDefaultProject: ['estree.ts', 'estree.tsx'],
+      },
+      tsconfigRootDir,
     },
   },
 });
@@ -35,6 +42,27 @@ describe('no-flag-arguments', () => {
       "function move(side: string, rtl: boolean, id: unknown) { if (rtl) flip(side); } move('left', isRtl, true);",
       // A parameter that is called with a literal is not the function itself
       'function run(done: (ok: boolean) => void, ok: boolean) { if (ok) done(true); }',
+      // Callers pass state to a method
+      'class Shop { book(id: string, isMember: boolean) { if (isMember) rush(id); } } new Shop().book(id, user.isMember);',
+      // Methods that share a name are told apart by their type
+      `
+        class Shop { book(id: string, isMember: boolean) { if (isMember) rush(id); } }
+        class Library { book(id: string, loud: boolean) { return { id, loud }; } }
+        new Library().book(id, true);
+      `,
+      // Named functions hide the flag from callers
+      `
+        function publish(id: string) { return updatePost(id, true); }
+        const unpublish = (id: string) => updatePost(id, false);
+        function updatePost(id: string, isPublic: boolean) { lock(id); if (isPublic) notify(id); }
+      `,
+      `
+        class Posts {
+          publish(id: string) { this.#update(id, true); }
+          unpublish(id: string) { this.#update(id, false); }
+          #update(id: string, isPublic: boolean) { if (isPublic) notify(id); }
+        }
+      `,
       // The value that differs is passed instead
       'function memoize(create: () => object, limit = 1500) { if (size > limit) reset(); }',
       'function find(name: string, scope?: boolean | string) { if (scope) search(scope); }',
@@ -102,6 +130,32 @@ describe('no-flag-arguments', () => {
       {
         code: 'const load = (id: string, force: boolean) => force ? get(id) : read(id); load(id, false);',
         errors: flag('force'),
+      },
+      // A required flag on a method
+      {
+        code: `
+          class Shop { book(id: string, isPremium: boolean) { if (isPremium) rush(id); } }
+          new Shop().book(id, false);
+        `,
+        errors: flag('isPremium'),
+      },
+      {
+        code: `
+          export class Shop {
+            open() { warmUp(); this.#load(id, true); }
+            #load(id: string, force: boolean) { if (force) clear(id); }
+          }
+        `,
+        errors: flag('force'),
+      },
+      // One direct call is enough, even when named functions also call it
+      {
+        code: `
+          export function updatePost(id: string, isPublic: boolean) { if (isPublic) notify(id); }
+          function publish(id: string) { return updatePost(id, true); }
+          button.addEventListener('click', () => updatePost(id, false));
+        `,
+        errors: flag('isPublic'),
       },
     ],
   });
