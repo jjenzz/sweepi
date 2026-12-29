@@ -1,3 +1,15 @@
+# v0.0.29 (Tue Dec 29 2026)
+
+#### 🚀 Enhancement
+
+- Add no-flag-arguments rule [#77](https://github.com/jjenzz/sweepi/pull/77) ([@jjenzz](https://github.com/jjenzz))
+
+#### Authors: 1
+
+- Jenna Smith ([@jjenzz](https://github.com/jjenzz))
+
+---
+
 # v0.0.28 (Tue Dec 08 2026)
 
 #### ⚠️ Pushed to `main`
