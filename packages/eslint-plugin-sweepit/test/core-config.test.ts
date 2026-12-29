@@ -68,5 +68,6 @@ describe('plugin:sweepit/core', () => {
       },
     ]);
     expect(coreConfig.rules?.['sweepit/no-return-object-repetition']).toBe('error');
+    expect(coreConfig.rules?.['sweepit/no-flag-arguments']).toBe('error');
   });
 });
