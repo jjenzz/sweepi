@@ -47,6 +47,7 @@ function createCoreConfig(sweepitPlugin: ESLint.Plugin): Linter.Config[] {
         },
       ],
       'sweepit/no-return-object-repetition': 'error',
+      'sweepit/no-flag-arguments': 'error',
     },
   };
 

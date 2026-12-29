@@ -32,6 +32,7 @@ import effectReadsItsDeps from './rules/effect-reads-its-deps';
 import noFlushSync from './rules/no-flush-sync';
 import noConditionalRef from './rules/no-conditional-ref';
 import noDataAttributeReads from './rules/no-data-attribute-reads';
+import noFlagArguments from './rules/no-flag-arguments';
 
 const pluginBase: ESLint.Plugin = {
   meta: {
@@ -70,6 +71,7 @@ const pluginBase: ESLint.Plugin = {
     'no-flush-sync': noFlushSync,
     'no-conditional-ref': noConditionalRef,
     'no-data-attribute-reads': noDataAttributeReads,
+    'no-flag-arguments': noFlagArguments,
   },
 };
 
